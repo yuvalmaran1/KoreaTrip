@@ -1039,15 +1039,21 @@ async function getPic(w){if(w in PIC)return PIC[w];PIC[w]=null;
  return PIC[w]}
 function loadPics(){let any=false;document.querySelectorAll('.pic[data-w]').forEach(async el=>{const w=el.dataset.w;if(!w)return;const u=await getPic(w);
  if(u&&el.isConnected){const im=new Image();im.alt='';im.loading='lazy';im.onload=()=>{el.textContent='';el.appendChild(im);const c=document.getElementById('credit');if(c)c.hidden=false};im.src=u}})}
+// ---------- Kakao Map navigation links (Google Maps has no walking/driving directions in Korea)
+const kname=s=>encodeURIComponent(String(s).replace(/[,/]/g,' '));
+function kk(mode,a,b){return mode==='to'?`https://map.kakao.com/link/to/${kname(b.e)},${b.la},${b.lo}`:`https://map.kakao.com/link/by/${mode}/${kname(a.e)},${a.la},${a.lo}/${kname(b.e)},${b.la},${b.lo}`}
+function prevOf(d,i){if(d.id==='trip')return null;if(i>0)return d.stops[i-1];if(d.base&&!['day-5b','day-8','day-12'].includes(d.id)){const b=BASE[d.base];return {e:b[3]==='Stanford Hotel Myeongdong'?b[3]:'Hotel',la:b[0],lo:b[1]}}return null}
+function distKm(a,b){const R=6371,r=Math.PI/180,dl=(b.la-a.la)*r,dn=(b.lo-a.lo)*r,x=Math.sin(dl/2)**2+Math.cos(a.la*r)*Math.cos(b.la*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
+function legMode(d,i){const p=prevOf(d,i);if(!p)return null;if(d.r==='jeju')return 'car';return distKm(p,d.stops[i])<1.5?'walk':'traffic'}
+function legFrom(d,i){const p=prevOf(d,i);return p?kk(legMode(d,i),p,d.stops[i]):null}
 // ---------- list
 function side(){const d=cur,col=C[d.r];$('side').style.setProperty('--c',col);const b=d.base&&BASE[d.base];
  $('side').innerHTML=`<h2 class="dtitle">${esc(d.title)}</h2><span class="dmeta">${esc(d.tab)} · ${esc(d.date)}</span><p class="dnote">${esc(d.note)}</p>`+
  (d.book?`<div class="bkh">ההזמנות שלנו</div>`+d.book.map(k=>{const x=BOOK[k];return `<div class="bk"><h4>${x.type==='flight'?'✈ ':'★ '}${esc(x.title)}</h4><div class="w">${esc(x.when)}</div><div class="s">${esc(x.sub)}</div>${x.addr?`<div class="s"><bdi dir="ltr">${esc(x.addr)}</bdi></div>`:''}<div class="links">${x.links.map(([l,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(l)}</a>`).join('')}</div></div>`}).join(''):'')+
- (d.id!=='trip'?`<a class="route" href="${routeUrl(d)}" target="_blank" rel="noopener">מסלול היום במפת רחובות · <bdi>Google Maps</bdi></a>`:'')+
  (b&&d.id!=='trip'&&!(d.book||[]).includes('h1')?`<div class="hotelbox"><span class="hotel" style="color:${col}">${STAR}</span><span><b>${esc(b[2])}</b>${d.base==='seoul'?' · <bdi dir="ltr">84 Namdaemun-ro, Jung-gu</bdi>':''}</span></div>`:'')+
  d.stops.map((s,i)=>{const q=encodeURIComponent(s.e),ph=encodeURIComponent(s.e+' '+(CITY[d.r]||'Korea'));
   return `<div class="stop${i===sel?' on':''}" tabindex="0" data-i="${i}"><div class="num ${kind(s)}">${i+1}</div><div><span class="t">${esc(s.t)}</span><h3>${esc(s.n)}</h3><div class="en">${esc(s.e)}</div><p>${esc(s.p)}</p>`+
-  `<div class="links"><a href="https://www.google.com/maps/dir/?api=1&destination=${s.la},${s.lo}" target="_blank" rel="noopener">ניווט · <bdi>Google</bdi></a><a href="https://map.naver.com/p/search/${q}" target="_blank" rel="noopener"><bdi>Naver Map</bdi></a><a href="https://www.google.com/search?tbm=isch&q=${ph}" target="_blank" rel="noopener">תמונות</a></div></div>`+
+  `<div class="links"><a href="${kk('to',null,s)}" target="_blank" rel="noopener">ניווט לכאן · <bdi>Kakao</bdi></a>${legFrom(d,i)?`<a href="${legFrom(d,i)}" target="_blank" rel="noopener">${legMode(d,i)==='walk'?'הליכה':legMode(d,i)==='car'?'נסיעה':'תחב״צ'} מהעצירה הקודמת</a>`:''}<a href="https://map.naver.com/p/search/${q}" target="_blank" rel="noopener"><bdi>Naver</bdi></a><a href="https://www.google.com/search?tbm=isch&q=${ph}" target="_blank" rel="noopener">תמונות</a></div></div>`+
   `<div class="pic" data-w="${esc(WIKI[s.e]||'')}" aria-hidden="true"><svg viewBox="0 0 48 48">${ICON[CAT[s.e]]||ICON.star}</svg></div></div>`}).join('')+
  (d.swap?`<div class="swap"><b>אפשרות להחלפה</b>${esc(d.swap)}</div>`:'')+`<p class="credit" id="credit" hidden>תמונות: ויקיפדיה</p><p class="foot">השעות הן הערכה. שעות פתיחה ומועדי מופעים כדאי לבדוק קרוב לטיול.</p>`}
 function go(i,push){$('main').hidden=false;$('tasks').hidden=true;setTimeout(loadPics,0);cur=DAYS[i]||DAYS[0];sel=-1;
