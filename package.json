@@ -1,0 +1,8 @@
+{
+  "name": "koreatrip",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "google-photos-album-image-url-fetch": "3.2.0"
+  }
+}

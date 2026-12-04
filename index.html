@@ -728,7 +728,13 @@ aside{padding:18px max(3vw,16px) 40px}
 .links a{font-size:12.5px;color:#fff;background:var(--c);font-weight:700;border-radius:999px;padding:7px 11px;text-decoration:none;white-space:nowrap}
 .links a+a{background:transparent;color:var(--c);border:2px solid var(--c);padding:5px 9px}
 .pic{width:72px;height:72px;border-radius:18px;background:color-mix(in srgb,var(--c) 14%,var(--card));display:grid;place-items:center;align-self:start;margin-top:4px}
-.pic svg{width:52px;height:52px}.pic{overflow:hidden}.pic img{width:100%;height:100%;object-fit:cover;display:block}.credit{color:var(--mut);font-size:12px;margin-top:6px}
+.pic svg{width:52px;height:52px}.pic{overflow:hidden}.pic img{width:100%;height:100%;object-fit:cover;display:block}.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:6px;margin:8px 0 6px}
+.gal a{display:block;border-radius:12px;overflow:hidden;aspect-ratio:1;background:color-mix(in srgb,var(--c) 12%,var(--card))}
+.gal img{width:100%;height:100%;object-fit:cover;display:block}
+.phbox{margin-top:18px;padding:14px;border-radius:18px;background:var(--card);border:2px solid var(--line)}
+.phbox h4{margin:0;font-size:17px;font-weight:800}.phbox .s{color:var(--mut);font-size:13px;margin:2px 0 6px}
+.addph{display:inline-block;background:var(--c);color:#fff;font-weight:700;border-radius:999px;padding:8px 16px;text-decoration:none;font-size:14px;margin-top:6px}
+.credit{color:var(--mut);font-size:12px;margin-top:6px}
 @media(max-width:400px){.stop{grid-template-columns:34px minmax(0,1fr) 60px}.pic{width:60px;height:60px}.pic svg{width:44px;height:44px}}
 .tasks{max-width:900px;margin:0 auto;padding:20px max(4vw,16px) 48px;--c:#7b5cff}
 .tasks h2{font-size:clamp(26px,3vw,34px);line-height:1.1;margin:0 0 6px;font-weight:800}
@@ -1046,6 +1052,17 @@ function prevOf(d,i){if(d.id==='trip')return null;if(i>0)return d.stops[i-1];if(
 function distKm(a,b){const R=6371,r=Math.PI/180,dl=(b.la-a.la)*r,dn=(b.lo-a.lo)*r,x=Math.sin(dl/2)**2+Math.cos(a.la*r)*Math.cos(b.la*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
 function legMode(d,i){const p=prevOf(d,i);if(!p)return null;if(d.r==='jeju')return 'car';return distKm(p,d.stops[i])<1.5?'walk':'traffic'}
 function legFrom(d,i){const p=prevOf(d,i);return p?kk(legMode(d,i),p,d.stops[i]):null}
+// ---------- family photos (photos.json is refreshed hourly from the shared Google Photos album by a GitHub Action)
+const ALBUM='https://photos.app.goo.gl/adk2NWpbeigkTnsV7';let PH=null;
+const DAYOF={'2027-04-11':'day-1','2027-04-12':'day-2','2027-04-13':'day-3','2027-04-14':'day-4','2027-04-16':'day-6','2027-04-17':'day-7','2027-04-18':'day-8','2027-04-19':'day-9','2027-04-20':'day-10','2027-04-21':'day-11','2027-04-22':'day-12','2027-04-23':'day-13'};
+function dayOfPhoto(t){const k=new Date(t+9*3600e3),iso=k.toISOString(),d=iso.slice(0,10),h=+iso.slice(11,13);if(d==='2027-04-15')return h<14?'day-5':'day-5b';return DAYOF[d]||null}
+fetch('photos.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&Array.isArray(j.photos)){PH=j.photos;side()}}).catch(()=>{});
+function photoBox(d){if(d.id==='tasks')return '';
+ const list=PH?(d.id==='trip'?PH.slice(-12).reverse():PH.filter(p=>dayOfPhoto(p.t)===d.id)):[];
+ const sub=PH===null?'התמונות מוצגות באתר המשפחתי ב-GitHub.':d.id==='trip'?(PH.length?`${PH.length} תמונות באלבום. האחרונות:`:'האלבום עדיין ריק.'):(list.length?`${list.length} תמונות מהיום הזה`:'עוד אין תמונות מהיום הזה.');
+ return `<div class="phbox"><h4>התמונות שלנו</h4><div class="s">${sub} מתעדכן בערך פעם בשעה.</div>`+
+  (list.length?`<div class="gal">${list.map(p=>`<a href="${esc(p.u)}=w2048" target="_blank" rel="noopener"><img loading="lazy" alt="" src="${esc(p.u)}=w300-h300-c"></a>`).join('')}</div>`:'')+
+  `<a class="addph" href="${ALBUM}" target="_blank" rel="noopener">הוספת תמונות לאלבום</a></div>`}
 // ---------- list
 function side(){const d=cur,col=C[d.r];$('side').style.setProperty('--c',col);const b=d.base&&BASE[d.base];
  $('side').innerHTML=`<h2 class="dtitle">${esc(d.title)}</h2><span class="dmeta">${esc(d.tab)} · ${esc(d.date)}</span><p class="dnote">${esc(d.note)}</p>`+
@@ -1055,7 +1072,7 @@ function side(){const d=cur,col=C[d.r];$('side').style.setProperty('--c',col);co
   return `<div class="stop${i===sel?' on':''}" tabindex="0" data-i="${i}"><div class="num ${kind(s)}">${i+1}</div><div><span class="t">${esc(s.t)}</span><h3>${esc(s.n)}</h3><div class="en">${esc(s.e)}</div><p>${esc(s.p)}</p>`+
   `<div class="links"><a href="${kk('to',null,s)}" target="_blank" rel="noopener">ניווט לכאן · <bdi>Kakao</bdi></a>${legFrom(d,i)?`<a href="${legFrom(d,i)}" target="_blank" rel="noopener">${legMode(d,i)==='walk'?'הליכה':legMode(d,i)==='car'?'נסיעה':'תחב״צ'} מהעצירה הקודמת</a>`:''}<a href="https://map.naver.com/p/search/${q}" target="_blank" rel="noopener"><bdi>Naver</bdi></a><a href="https://www.google.com/search?tbm=isch&q=${ph}" target="_blank" rel="noopener">תמונות</a></div></div>`+
   `<div class="pic" data-w="${esc(WIKI[s.e]||'')}" aria-hidden="true"><svg viewBox="0 0 48 48">${ICON[CAT[s.e]]||ICON.star}</svg></div></div>`}).join('')+
- (d.swap?`<div class="swap"><b>אפשרות להחלפה</b>${esc(d.swap)}</div>`:'')+`<p class="credit" id="credit" hidden>תמונות: ויקיפדיה</p><p class="foot">השעות הן הערכה. שעות פתיחה ומועדי מופעים כדאי לבדוק קרוב לטיול.</p>`}
+ (d.swap?`<div class="swap"><b>אפשרות להחלפה</b>${esc(d.swap)}</div>`:'')+photoBox(d)+`<p class="credit" id="credit" hidden>תמונות: ויקיפדיה</p><p class="foot">השעות הן הערכה. שעות פתיחה ומועדי מופעים כדאי לבדוק קרוב לטיול.</p>`}
 function go(i,push){$('main').hidden=false;$('tasks').hidden=true;setTimeout(loadPics,0);cur=DAYS[i]||DAYS[0];sel=-1;
  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.i==i));
  const bt=document.querySelector(`.tabs button[data-i="${i}"]`);if(bt)bt.scrollIntoView({block:'nearest',inline:'nearest'});
