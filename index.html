@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>משפחת מרן בקוריאה</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>/* required styles */
 
 .leaflet-pane,
@@ -683,7 +683,13 @@ svg.leaflet-image-layer.leaflet-interactive path {
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
-header{position:relative;overflow:hidden;background:var(--pink);color:#fff;padding:22px max(4vw,16px) 20px}
+header{position:relative;overflow:hidden;background:var(--pink);color:#fff;padding:22px max(4vw,16px) 92px}
+.band{height:16px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2248%22%20height%3D%2216%22%20viewBox%3D%220%200%2048%2016%22%3E%3Crect%20width%3D%2248%22%20height%3D%2216%22%20fill%3D%22%231f7a5c%22/%3E%3Crect%20width%3D%2248%22%20height%3D%222%22%20fill%3D%22%23f4d35e%22/%3E%3Crect%20y%3D%2214%22%20width%3D%2248%22%20height%3D%222%22%20fill%3D%22%23f4d35e%22/%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%228%22%20r%3D%225%22%20fill%3D%22%23d6403a%22/%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%228%22%20r%3D%222.4%22%20fill%3D%22%23fff4c2%22/%3E%3Cpath%20d%3D%22M0%208l5-5%205%205-5%205zM38%208l5-5%205%205-5%205z%22%20fill%3D%22%232b6fd6%22/%3E%3Cpath%20d%3D%22M2.5%208L5%205.5%207.5%208%205%2010.5zM40.5%208l2.5-2.5%202.5%202.5-2.5%202.5z%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cx%3D%2214%22%20cy%3D%228%22%20r%3D%221.6%22%20fill%3D%22%23ff8fb3%22/%3E%3Ccircle%20cx%3D%2234%22%20cy%3D%228%22%20r%3D%221.6%22%20fill%3D%22%23ff8fb3%22/%3E%3C/svg%3E") repeat-x;background-size:48px 16px}
+.hangul{position:absolute;left:max(3vw,10px);bottom:64px;font:400 clamp(56px,11vw,130px)/1 "Black Han Sans",sans-serif;color:#fff;opacity:.16;pointer-events:none;letter-spacing:2px}
+.sky{position:absolute;left:0;right:0;top:auto!important;bottom:0;width:100%;height:84px;pointer-events:none}
+footer{position:relative;margin-top:30px;background:var(--pink);color:#fff;text-align:center;padding:70px 16px 26px;overflow:hidden}
+footer .roof{position:absolute;top:0;left:50%;transform:translateX(-50%);width:min(560px,100%);height:64px}
+footer b{font:400 26px/1.2 "Black Han Sans",sans-serif;display:block}footer span{font-size:14px;opacity:.9}
 header svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 header .in{position:relative}
 h1{margin:0;font-size:clamp(28px,4.4vw,44px);line-height:1.05;font-weight:800;text-wrap:balance}
@@ -769,7 +775,23 @@ aside{padding:18px max(3vw,16px) 40px}
 </style>
 </head>
 <body>
-<header><svg aria-hidden="true" id="petals"></svg><div class="in"><h1>משפחת מרן בקוריאה</h1><p>11–23 באפריל 2027 · סיאול · בוסאן · גיונג׳ו · ג׳ג׳ו</p><div class="cd" id="cd" aria-live="off"></div></div></header>
+<header><svg aria-hidden="true" id="petals"></svg><div class="hangul" dir="ltr" aria-hidden="true">한국 여행</div><svg class="sky" viewBox="0 0 1200 84" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<path d="M0 84V52l70-30 60 22 80-34 90 40 70-18 60 26V84z" fill="#fff" opacity=".14"/>
+<path d="M720 84V58l90-36 70 24 90-30 110 40 120-20V84z" fill="#fff" opacity=".14"/>
+<g fill="#fff" opacity=".32">
+<path d="M90 84V66h26v18zM120 84V56h22v28zM146 84V62h18v22z"/>
+<path d="M232 50q58-22 116 0l-8 3H240z"/><path d="M248 53h84v8h-84z"/><path d="M226 61h128v4H226z"/><path d="M240 65h100v19H240z"/><path d="M280 84V72a10 10 0 0 1 20 0v12z" fill="var(--pink)" opacity="1"/>
+<path d="M420 84V46h6v-4h-3l7-28 7 28h-3v4h6v38z"/><path d="M426 30h8v4h-8z"/>
+<path d="M500 84V70h40v14zM548 84V60h30v24zM586 84V66h26v18z"/>
+<path d="M660 84L668 4l8 80z"/><path d="M664 40h8v44h-8z"/>
+<path d="M760 84V64h34v20zM800 84V54h24v30zM830 84V68h40v16z"/>
+<path d="M930 58q46-18 92 0l-7 3h-78z"/><path d="M944 61h64v6h-64z"/><path d="M950 67h52v17h-52z"/>
+<path d="M1060 84V60h30v24zM1096 84V48h20v36zM1122 84V64h30v20z"/>
+</g>
+<g fill="#ffd1e0" opacity=".9"><circle cx="190" cy="70" r="5"/><circle cx="198" cy="62" r="4"/><circle cx="182" cy="62" r="4"/><circle cx="880" cy="68" r="5"/><circle cx="888" cy="60" r="4"/><circle cx="872" cy="60" r="4"/></g>
+<path d="M190 84V70M880 84V68" stroke="#fff" stroke-width="2" opacity=".4"/>
+</svg><div class="in"><h1>משפחת מרן בקוריאה</h1><p>11–23 באפריל 2027 · סיאול · בוסאן · גיונג׳ו · ג׳ג׳ו</p><div class="cd" id="cd" aria-live="off"></div></div></header>
+<div class="band" aria-hidden="true"></div>
 <nav class="tabs" id="tabs" aria-label="ימים"></nav>
 <section id="tasks" class="tasks" hidden></section>
 <main id="main">
@@ -781,6 +803,7 @@ aside{padding:18px max(3vw,16px) 40px}
 </div></div>
 <aside id="side"></aside>
 </main>
+<footer><div class="band" style="position:absolute;left:0;right:0;bottom:0"></div><svg class="roof" viewBox="0 0 560 64" aria-hidden="true"><path d="M20 40Q280 -6 540 40l-14 6Q280 6 34 46z" fill="#fff" opacity=".9"/><path d="M60 46h440v6H60z" fill="#fff" opacity=".55"/><path d="M90 52h10v12H90zM190 52h10v12h-10zM360 52h10v12h-10zM460 52h10v12h-10z" fill="#fff" opacity=".55"/></svg><b dir="ltr">즐거운 여행 되세요!</b><span>טיול מהנה! · משפחת מרן בקוריאה 2027</span></footer>
 <script>/* @preserve
  * Leaflet 1.9.4, a JS library for interactive maps. https://leafletjs.com
  * (c) 2010-2023 Vladimir Agafonkin, (c) 2010-2011 CloudMade
