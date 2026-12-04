@@ -694,6 +694,7 @@ header p{margin:6px 0 0;font-size:16px;font-weight:500}
 .tabs button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff;box-shadow:0 4px 12px color-mix(in srgb,var(--c) 40%,transparent)}
 .tabs button[aria-pressed=true] b{color:#fff}
 :focus-visible{outline:3px solid var(--busan);outline-offset:2px}
+main[hidden],.tasks[hidden]{display:none!important}
 main{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);max-width:1400px;margin:0 auto}
 .fig{position:sticky;top:72px;height:calc(100vh - 190px);min-height:420px;margin:14px;border-radius:22px;overflow:hidden;border:2px solid var(--line);background:var(--sea)}
 #lmap,#sk{position:absolute;inset:0}
@@ -729,6 +730,18 @@ aside{padding:18px max(3vw,16px) 40px}
 .pic{width:72px;height:72px;border-radius:18px;background:color-mix(in srgb,var(--c) 14%,var(--card));display:grid;place-items:center;align-self:start;margin-top:4px}
 .pic svg{width:52px;height:52px}.pic{overflow:hidden}.pic img{width:100%;height:100%;object-fit:cover;display:block}.credit{color:var(--mut);font-size:12px;margin-top:6px}
 @media(max-width:400px){.stop{grid-template-columns:34px minmax(0,1fr) 60px}.pic{width:60px;height:60px}.pic svg{width:44px;height:44px}}
+.tasks{max-width:900px;margin:0 auto;padding:20px max(4vw,16px) 48px;--c:#7b5cff}
+.tasks h2{font-size:clamp(26px,3vw,34px);line-height:1.1;margin:0 0 6px;font-weight:800}
+.prog{height:14px;border-radius:999px;background:color-mix(in srgb,var(--c) 15%,var(--card));overflow:hidden;margin:10px 0 4px}.prog i{display:block;height:100%;background:var(--c);border-radius:999px}
+.tnote{color:var(--mut);font-size:14px;margin:4px 0 18px}
+.tm{font-weight:800;font-size:17px;margin:22px 0 8px;color:var(--c)}
+.task{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:start;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px;margin-bottom:8px;cursor:pointer}
+.task input{width:24px;height:24px;margin:2px 0 0;accent-color:#10b07e;cursor:pointer}
+.task b{font-weight:700;font-size:16px;line-height:1.35}.task .tn{color:var(--mut);font-size:14px;margin-top:2px}
+.task .dd{font-size:13px;font-weight:700;white-space:nowrap;color:var(--mut)}
+.task .cat{display:inline-block;font-size:12px;font-weight:600;padding:1px 9px;border-radius:999px;background:color-mix(in srgb,var(--c) 12%,var(--card));color:var(--c);margin-top:6px}
+.task.done{opacity:.6}.task.done b{text-decoration:line-through}
+.task.late{border-color:#ff4f87}.task.late .dd{color:#ff4f87}
 .hotelbox{display:flex;gap:10px;align-items:center;background:var(--card);border:2px dashed var(--c);border-radius:16px;padding:10px 12px;margin-bottom:12px;font-size:15px}
 .bk{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px 14px;margin-bottom:10px;border-inline-start:6px solid var(--c)}
 .bk h4{margin:0;font-size:15px;font-weight:700}.bk .w{font-size:15px;margin-top:2px}.bk .s{color:var(--mut);font-size:13px;margin-top:2px}
@@ -746,7 +759,8 @@ aside{padding:18px max(3vw,16px) 40px}
 <body>
 <header><svg aria-hidden="true" id="petals"></svg><div class="in"><h1>משפחת מרן בקוריאה</h1><p>11–23 באפריל 2027 · סיאול · בוסאן · גיונג׳ו · ג׳ג׳ו</p></div></header>
 <nav class="tabs" id="tabs" aria-label="ימים"></nav>
-<main>
+<section id="tasks" class="tasks" hidden></section>
+<main id="main">
 <div><div class="fig" id="fig">
 <div id="lmap" dir="ltr"></div><svg id="sk" role="img" aria-label="מפה סכמטית"></svg>
 <div class="zm"><button id="zin" aria-label="הגדלה">+</button><button id="zout" aria-label="הקטנה">−</button><button id="zfit" aria-label="התאמה" style="font-size:14px">⤢</button></div>
@@ -914,6 +928,38 @@ f1:{type:'flight',title:'טיסה הלוך · LY77 אל על',when:'שבת 10.4 
 f2:{type:'flight',title:'טיסה חזור 1 · LY9630 (מופעלת ע״י אתיחאד)',when:'שישי 23.4 · 17:50 אינצ׳ון (טרמינל 1) → 22:35 אבו דאבי (טרמינל A)',sub:'משך 9:45 · מזוודה אחת לנוסע',links:[['ניהול הזמנה · אל על','https://www.elal.com/'],['אתיחאד','https://www.etihad.com/']]},
 f3:{type:'flight',title:'טיסה חזור 2 · LY9610 (מופעלת ע״י אתיחאד)',when:'שבת 24.4 · 02:45 אבו דאבי (טרמינל A) → 05:10 נתב״ג (טרמינל 3)',sub:'משך 3:25 · עצירה של כ-4 שעות באבו דאבי',links:[['אתיחאד','https://www.etihad.com/']]},
 h1:{type:'hotel',title:'מלון סטנפורד מיונגדונג · 4 לילות',when:'צ׳ק-אין ראשון 11.4 מ-15:00 · צ׳ק-אאוט חמישי 15.4 עד 12:00',sub:'חדר משפחתי (Family Twin)',addr:'9F, 84 Namdaemun-ro, Jung-gu · +82-2-6260-2000',links:[['Naver Map','https://map.naver.com/p/search/Stanford%20Hotel%20Myeongdong']]}};
+const TASKS=[
+['הזמנת טיסות (אל על)','2026-11-27',1,'טיסות','הלוך LY77 ב-10.4 23:40, חזור 23.4 17:50 דרך אבו דאבי.'],
+['הזמנת מלון בסיאול: סטנפורד מיונגדונג, 11–15.4','2026-12-03',1,'לינה','חדר משפחתי. ביטול חינם עד 3 ימים לפני ההגעה.'],
+['לבדוק שארבעת הדרכונים בתוקף לפחות עד אוקטובר 2027','2026-12-15',0,'מסמכים','6 חודשים אחרי החזרה. חידוש יכול לקחת שבועות.'],
+['להחליט: גיונג׳ו כטיול יום או לילה אחד שם','2026-12-15',0,'תכנון','להחליט לפני הזמנת המלון בבוסאן.'],
+['לוודא שכל הארבעה יושבים יחד בכל הטיסות','2026-12-31',0,'טיסות','LY77 באתר אל על, ושתי טיסות החזור באתר אתיחאד.'],
+['ביטוח נסיעות (רפואי) לכל הארבעה','2026-12-31',0,'מסמכים','לוודא כיסוי לטיולים רגליים ולהשתתפות עצמית ברכב.'],
+['מלון בבוסאן: הא-און-דה, 15–18.4 (3 לילות)','2026-12-31',0,'לינה','חדר משפחתי, ליד שוק הא-און-דה.'],
+['מלון בג׳ג׳ו: סוגוויפו, 18–22.4 (4 לילות)','2026-12-31',0,'לינה','ליד שוק אולה, עם חניה לרכב.'],
+['מלון בסיאול: הונגדה, 22–23.4 (לילה אחד)','2026-12-31',0,'לינה','ליד תחנת הונגיק (AREX ישר לאינצ׳ון).'],
+['לבדוק שוב את כללי K-ETA לישראלים ב-2027','2027-01-15',0,'מסמכים','רשימת הפטור הנוכחית בתוקף עד 31.12.2026. k-eta.go.kr'],
+['טיסה בוסאן ← ג׳ג׳ו, א׳ 18.4','2027-01-31',0,'טיסות','קוריאן אייר, ג׳ג׳ו אייר, ג׳ין אייר או טיווי. לבדוק מטען.'],
+['טיסה ג׳ג׳ו ← גימפו בסיאול, ה׳ 22.4 (בצהריים)','2027-01-31',0,'טיסות','אחרי בוקר בסואסוקאק והחזרת הרכב.'],
+['רכב שכור בג׳ג׳ו, 18–22.4, איסוף והחזרה בשדה','2027-01-31',0,'תחבורה','רכב ל-4 עם מקום למזוודות.'],
+['רישיון נהיגה בינלאומי לנהג','2027-02-28',0,'מסמכים','נדרש יחד עם הרישיון הישראלי לשכירת רכב.'],
+['שיעור ריקוד K-pop בהונגדה, ה׳ 22.4 בערב','2027-02-28',0,'אטרקציות','הרבה סטודיו מקבלים תיירים, 1–2 שעות.'],
+['להחליט על סיור DMZ (רשות) ולהזמין','2027-02-28',0,'אטרקציות','יחליף יום בסיאול. לבדוק גיל מינימום.'],
+['הזמנה לפסגת הלאסאן (רק אם עולים בסונגפאנאק)','2027-03-01',0,'אטרקציות','נפתחת בסביבות ה-1 לחודש הקודם. המסלול המשפחתי לא דורש.'],
+['KTX סיאול ← בוסאן, ה׳ 15.4 בסביבות 13:30','2027-03-15',0,'תחבורה','באתר Korail, נפתח כחודש מראש.'],
+['KTX בוסאן ↔ סינגיונג׳ו, ו׳ 16.4 (בוקר הלוך, ערב חזור)','2027-03-16',0,'תחבורה','לטיול היום לגיונג׳ו.'],
+['Sky Capsule בבוסאן, ש׳ 17.4 בסביבות 9:00','2027-03-17',0,'אטרקציות','נגמר מהר, להזמין כחודש מראש.'],
+['כרטיסים ללוטה וורלד ול-Seoul Sky, ג׳ 13.4','2027-03-20',0,'אטרקציות','אונליין זול יותר. לשקול Magic Pass.'],
+['סיור בגן הסודי בצ׳אנגדוקגונג, ד׳ 14.4 בסביבות 9:30','2027-03-31',0,'אטרקציות','רק בסיור מודרך. לבדוק מתי נפתחת ההזמנה.'],
+['השכרת הנבוק ליד גיונגבוקגונג, ב׳ 12.4 ב-9:00','2027-03-31',0,'אטרקציות','בלבוש הנבוק הכניסה לארמון חינם.'],
+['eSIM לשני ההורים','2027-04-03',0,'טלפון וכסף',''],
+['להתקין אפליקציות: Naver Map, Papago, Kakao T','2027-04-03',0,'טלפון וכסף','Naver Map עובדת בקוריאה הרבה יותר טוב מגוגל.'],
+['מזומן בוון קוריאני, ולבדוק עמלות המרה בכרטיס','2027-04-05',0,'טלפון וכסף','כרטיסי T-money / WOWPASS קונים באינצ׳ון בנחיתה.'],
+['למלא כרטיס כניסה אלקטרוני (e-Arrival) אם עדיין נדרש','2027-04-08',0,'מסמכים','לכל הארבעה, זמן קצר לפני הטיסה.'],
+['לארוז: שכבות, מעילי גשם, נעלי הליכה, מתאם חשמל','2027-04-08',0,'אריזה','שקעים מסוג C/F, 220V. באמצע אפריל כ-10–20 מעלות.'],
+['צ׳ק-אין אונליין ל-LY77','2027-04-09',0,'טיסות','שבת 10.4 ב-23:40, טרמינל 3.'],
+['לבדוק מועדי מופע הרחפנים בגוואנגאלי ומופע הצוללות','2027-04-09',0,'אטרקציות','מופע הרחפנים בדרך כלל במוצאי שבת (17.4).'],
+['צ׳ק-אין אונליין לטיסה הביתה (אתיחאד)','2027-04-22',0,'טיסות','ו׳ 23.4 ב-17:50 מטרמינל 1. לצאת מהונגדה עד 13:30.']];
 
 const HAN=[[126.78,37.62],[126.84,37.585],[126.875,37.57],[126.9,37.55],[126.925,37.535],[126.95,37.522],[126.975,37.515],[127.0,37.512],[127.02,37.523],[127.04,37.532],[127.06,37.53],[127.08,37.525],[127.1,37.522],[127.12,37.535],[127.14,37.55],[127.17,37.565]];
 const PARK=[[37.5512,126.9882,.006],[37.594,126.976,.006],[37.584,126.957,.005],[37.544,127.038,.005]];
@@ -926,7 +972,22 @@ let cur=DAYS[0],sel=-1,mode='street',view=null;
 {const P=[[6,30,1],[16,70,.7],[30,18,.5],[48,78,.8],[62,24,.6],[76,64,1],[90,22,.7],[96,80,.5],[40,50,.4],[84,45,.45]];
  $('petals').innerHTML=P.map(([x,y,s])=>`<g transform="translate(${x*10},${y}) scale(${s})" opacity=".35">${[0,72,144,216,288].map(a=>`<ellipse cx="0" cy="-11" rx="7" ry="11" fill="#fff" transform="rotate(${a})"/>`).join('')}<circle r="4" fill="#ffd1e0"/></g>`).join('');
  $('petals').setAttribute('viewBox','0 0 1000 100');$('petals').setAttribute('preserveAspectRatio','xMidYMid slice')}
-$('tabs').innerHTML=DAYS.map((d,i)=>`<button data-i="${i}" style="--c:${C[d.r]}" aria-pressed="false"><b>${esc(d.tab)}</b>${esc(d.date)}</button>`).join('');
+$('tabs').innerHTML=DAYS.map((d,i)=>`<button data-i="${i}" style="--c:${C[d.r]}" aria-pressed="false"><b>${esc(d.tab)}</b>${esc(d.date)}</button>`+(i===0?`<button data-i="tasks" style="--c:#ff9500" aria-pressed="false"><b>משימות ✓</b>לפני הטיסה</button>`:'')).join('');
+// ---------- tasks tab
+const TKEY='kt-tasks-v1';let tdone={};try{tdone=JSON.parse(localStorage.getItem(TKEY)||'{}')}catch(e){}
+const MONTHS=['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function isDone(i){return (i in tdone)?tdone[i]:!!TASKS[i][2]}
+function renderTasks(){const td=today();let n=0,last='',h='';
+ TASKS.forEach((x,i)=>{const [name,due,,cat,note]=x,dn=isDone(i);if(dn)n++;const m=due.slice(0,7);
+  if(m!==last){last=m;h+=`<div class="tm">${MONTHS[+due.slice(5,7)-1]} ${due.slice(0,4)}</div>`}
+  const [y,mo,dy]=due.split('-');
+  h+=`<label class="task${dn?' done':''}${!dn&&due<td?' late':''}"><input type="checkbox" data-t="${i}"${dn?' checked':''}><div><b>${esc(name)}</b>${note?`<div class="tn">${esc(note)}</div>`:''}<span class="cat">${esc(cat)}</span></div><span class="dd">עד ${+dy}.${+mo}</span></label>`});
+ const pct=Math.round(n/TASKS.length*100);
+ $('tasks').innerHTML=`<h2>משימות לפני הטיסה</h2><div class="prog"><i style="width:${pct}%"></i></div><div class="tnote">${n} מתוך ${TASKS.length} בוצעו. משימה שעבר התאריך שלה מסומנת בוורוד. הסימון נשמר רק בדפדפן הזה; כדי שכולם יראו, ספרו לי מה בוצע ואעדכן את האתר.</div>`+h}
+$('tasks').addEventListener('change',e=>{const c=e.target.closest('input[data-t]');if(!c)return;tdone[c.dataset.t]=c.checked;try{localStorage.setItem(TKEY,JSON.stringify(tdone))}catch(err){}renderTasks()});
+function showTasks(push){document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.i==='tasks'));$('main').hidden=true;$('tasks').hidden=false;renderTasks();
+ if(push&&location.hash!=='#tasks')history.replaceState(null,'','#tasks')}
 const kind=s=>s.k==='f'?'food':s.k==='t'?'travel':'';
 // ---------- street map (Leaflet)
 let map=null,layer=null,tilesOk=false;
@@ -991,13 +1052,13 @@ function side(){const d=cur,col=C[d.r];$('side').style.setProperty('--c',col);co
   `<div class="links"><a href="https://www.google.com/maps/dir/?api=1&destination=${s.la},${s.lo}" target="_blank" rel="noopener">ניווט · <bdi>Google</bdi></a><a href="https://map.naver.com/p/search/${q}" target="_blank" rel="noopener"><bdi>Naver Map</bdi></a><a href="https://www.google.com/search?tbm=isch&q=${ph}" target="_blank" rel="noopener">תמונות</a></div></div>`+
   `<div class="pic" data-w="${esc(WIKI[s.e]||'')}" aria-hidden="true"><svg viewBox="0 0 48 48">${ICON[CAT[s.e]]||ICON.star}</svg></div></div>`}).join('')+
  (d.swap?`<div class="swap"><b>אפשרות להחלפה</b>${esc(d.swap)}</div>`:'')+`<p class="credit" id="credit" hidden>תמונות: ויקיפדיה</p><p class="foot">השעות הן הערכה. שעות פתיחה ומועדי מופעים כדאי לבדוק קרוב לטיול.</p>`}
-function go(i,push){setTimeout(loadPics,0);cur=DAYS[i]||DAYS[0];sel=-1;
+function go(i,push){$('main').hidden=false;$('tasks').hidden=true;setTimeout(loadPics,0);cur=DAYS[i]||DAYS[0];sel=-1;
  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.i==i));
  const bt=document.querySelector(`.tabs button[data-i="${i}"]`);if(bt)bt.scrollIntoView({block:'nearest',inline:'nearest'});
  if(push&&location.hash!=='#'+cur.id)history.replaceState(null,'','#'+cur.id);side();drawStreet();fitStreet();fit();draw()}
 function pick(i){sel=sel===i?-1:i;side();loadPics();drawStreet();draw();const s=cur.stops[i];if(map&&mode==='street'&&sel>=0)map.panTo([s.la,s.lo]);
  const el=document.querySelector(`.stop[data-i="${i}"]`);if(el&&sel>=0&&innerWidth>900)el.scrollIntoView({block:'nearest'})}
-$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i,true)});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.i==='tasks')showTasks(true);else go(+b.dataset.i,true)});
 $('side').addEventListener('click',e=>{if(e.target.closest('a'))return;const s=e.target.closest('.stop');if(s)pick(+s.dataset.i)});
 $('side').addEventListener('keydown',e=>{const s=e.target.closest('.stop');if(s&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(+s.dataset.i)}});
 // sketch interactions
@@ -1012,7 +1073,7 @@ const up=e=>{pts.delete(e.pointerId);if(pts.size<2)drag=null};sk.addEventListene
 sk.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY>0?1.15:1/1.15)},{passive:false});
 const ro=new ResizeObserver(()=>{draw();if(map)map.invalidateSize()});ro.observe(fig);
 try{initMap()}catch(err){toSketch()}
-const fromHash=()=>{const i=DAYS.findIndex(d=>'#'+d.id===location.hash);go(i<0?0:i,false)};
+const fromHash=()=>{if(location.hash==='#tasks'){showTasks(false);return}const i=DAYS.findIndex(d=>'#'+d.id===location.hash);go(i<0?0:i,false)};
 addEventListener('hashchange',fromHash);fromHash();
 }
 </script>
