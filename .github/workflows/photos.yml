@@ -24,10 +24,10 @@ jobs:
       - run: node scripts/fetch-photos.mjs
       - name: Commit photos.json if it changed
         run: |
-          if [ -n "$(git status --porcelain photos.json)" ]; then
+          if [ -n "$(git status --porcelain photos.json photos-status.json)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add photos.json
+            git add photos.json photos-status.json
             git commit -m "Update photos from album"
             git push
           else
