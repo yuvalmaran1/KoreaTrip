@@ -688,6 +688,12 @@ header svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 header .in{position:relative}
 h1{margin:0;font-size:clamp(28px,4.4vw,44px);line-height:1.05;font-weight:800;text-wrap:balance}
 header p{margin:6px 0 0;font-size:16px;font-weight:500}
+.cd{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin-top:12px}
+.cd .u{background:rgba(255,255,255,.22);border-radius:14px;padding:6px 8px;min-width:58px;text-align:center}
+.cd .u b{display:block;font-size:clamp(24px,4vw,34px);line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+.cd .u span{font-size:12px;font-weight:500}
+.cd .lbl{flex-basis:100%;font-size:15px;font-weight:600}
+.cd .big{font-size:clamp(20px,3vw,26px);font-weight:800}
 .tabs{display:flex;gap:8px;overflow-x:auto;padding:12px max(4vw,16px);scroll-snap-type:x proximity;background:var(--bg);position:sticky;top:0;z-index:1000;border-bottom:2px solid var(--line)}
 .tabs button{flex:none;scroll-snap-align:start;border:2px solid color-mix(in srgb,var(--c) 35%,transparent);background:color-mix(in srgb,var(--c) 10%,var(--card));color:var(--ink);border-radius:999px;padding:6px 16px;min-height:46px;font:inherit;font-size:14px;cursor:pointer;line-height:1.15}
 .tabs button b{display:block;font-size:14px;color:var(--c);font-weight:700}
@@ -763,7 +769,7 @@ aside{padding:18px max(3vw,16px) 40px}
 </style>
 </head>
 <body>
-<header><svg aria-hidden="true" id="petals"></svg><div class="in"><h1>משפחת מרן בקוריאה</h1><p>11–23 באפריל 2027 · סיאול · בוסאן · גיונג׳ו · ג׳ג׳ו</p></div></header>
+<header><svg aria-hidden="true" id="petals"></svg><div class="in"><h1>משפחת מרן בקוריאה</h1><p>11–23 באפריל 2027 · סיאול · בוסאן · גיונג׳ו · ג׳ג׳ו</p><div class="cd" id="cd" aria-live="off"></div></div></header>
 <nav class="tabs" id="tabs" aria-label="ימים"></nav>
 <section id="tasks" class="tasks" hidden></section>
 <main id="main">
@@ -1063,6 +1069,16 @@ function photoBox(d){if(d.id==='tasks')return '';
  return `<div class="phbox"><h4>התמונות שלנו</h4><div class="s">${sub} מתעדכן בערך פעם בשעה.</div>`+
   (list.length?`<div class="gal">${list.map(p=>`<a href="${esc(p.u)}=w2048" target="_blank" rel="noopener"><img loading="lazy" alt="" src="${esc(p.u)}=w300-h300-c"></a>`).join('')}</div>`:'')+
   `<a class="addph" href="${ALBUM}" target="_blank" rel="noopener">הוספת תמונות לאלבום</a></div>`}
+// ---------- countdown + default day by date
+const DEPART=Date.UTC(2027,3,10,20,40),LAND_HOME=Date.UTC(2027,3,24,2,10);
+function koreaDayId(now){const k=new Date(now+9*3600e3).toISOString(),d=k.slice(0,10),h=+k.slice(11,13);if(d==='2027-04-15')return h<14?'day-5':'day-5b';return DAYOF[d]||null}
+function tick(){const now=Date.now(),el=$('cd');if(!el)return;
+ if(now<DEPART){let s=Math.floor((DEPART-now)/1000);const dd=Math.floor(s/86400);s%=86400;const hh=Math.floor(s/3600);s%=3600;const mm=Math.floor(s/60),ss=s%60;
+  el.innerHTML=`<span class="lbl">ממריאים בעוד</span>`+[[dd,'ימים'],[hh,'שעות'],[mm,'דקות'],[ss,'שניות']].map(([v,l])=>`<div class="u"><b>${v}</b><span>${l}</span></div>`).join('')}
+ else if(now<LAND_HOME){const id=koreaDayId(now),d=DAYS.find(x=>x.id===id);el.innerHTML=`<span class="big">אנחנו בקוריאה!${d?' · '+esc(d.tab)+' – '+esc(d.title):' · בדרך'}</span>`}
+ else el.innerHTML=`<span class="big">חזרנו הביתה. איזה טיול!</span>`}
+tick();setInterval(tick,1000);
+function defaultIndex(){const now=Date.now();if(now>=DEPART&&now<LAND_HOME){const id=koreaDayId(now);const i=DAYS.findIndex(d=>d.id===id);if(i>=0)return i}return 0}
 // ---------- list
 function side(){const d=cur,col=C[d.r];$('side').style.setProperty('--c',col);const b=d.base&&BASE[d.base];
  $('side').innerHTML=`<h2 class="dtitle">${esc(d.title)}</h2><span class="dmeta">${esc(d.tab)} · ${esc(d.date)}</span><p class="dnote">${esc(d.note)}</p>`+
@@ -1094,7 +1110,7 @@ const up=e=>{pts.delete(e.pointerId);if(pts.size<2)drag=null};sk.addEventListene
 sk.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY>0?1.15:1/1.15)},{passive:false});
 const ro=new ResizeObserver(()=>{draw();if(map)map.invalidateSize()});ro.observe(fig);
 try{initMap()}catch(err){toSketch()}
-const fromHash=()=>{if(location.hash==='#tasks'){showTasks(false);return}const i=DAYS.findIndex(d=>'#'+d.id===location.hash);go(i<0?0:i,false)};
+const fromHash=()=>{if(location.hash==='#tasks'){showTasks(false);return}const i=DAYS.findIndex(d=>'#'+d.id===location.hash);go(i<0?defaultIndex():i,false)};
 addEventListener('hashchange',fromHash);fromHash();
 }
 </script>
