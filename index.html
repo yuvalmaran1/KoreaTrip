@@ -995,11 +995,9 @@ function initMap(){
  if(typeof L==='undefined'){toSketch();return}
  map=L.map('lmap',{zoomControl:true,attributionControl:true}).setView([36.5,127.8],7);
  map.zoomControl.setPosition('topleft');
- const esri=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles © Esri'});
- const carto=L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{maxZoom:19,subdomains:'abcd',attribution:'© OpenStreetMap © CARTO'});
- const osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'});
- let errT=null;[esri,carto,osm].forEach(t=>{t.on('tileload',()=>{tilesOk=true});t.on('tileerror',()=>{if(!tilesOk&&!errT)errT=setTimeout(()=>{if(!tilesOk)toSketch()},1500)})});
- esri.addTo(map);L.control.layers({'מפת רחובות (Esri)':esri,'מפה בהירה (CARTO)':carto,'OpenStreetMap':osm},null,{position:'bottomleft'}).addTo(map);
+ const osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'});
+ let errT=null;osm.on('tileload',()=>{tilesOk=true});osm.on('tileerror',()=>{if(!tilesOk&&!errT)errT=setTimeout(()=>{if(!tilesOk)toSketch()},1500)});
+ osm.addTo(map);
  layer=L.layerGroup().addTo(map);
  setTimeout(()=>{if(!tilesOk)toSketch()},5000)}
 function toSketch(){if(mode==='sketch')return;mode='sketch';fig.classList.add('sketch');fit();draw()}
