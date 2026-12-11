@@ -761,6 +761,8 @@ aside{padding:18px max(3vw,16px) 40px}
 .task.done{opacity:.6}.task.done b{text-decoration:line-through}
 .task.late{border-color:#ff4f87}.task.late .dd{color:#ff4f87}
 .hotelbox{display:flex;gap:10px;align-items:center;background:var(--card);border:2px dashed var(--c);border-radius:16px;padding:10px 12px;margin-bottom:12px;font-size:15px}
+.docs{display:flex;gap:12px;align-items:center;background:#2a2230;color:#fff;border-radius:18px;padding:12px 16px;margin:0 0 14px;text-decoration:none;box-shadow:0 6px 16px rgba(0,0,0,.15)}
+.docs>span:first-child{font-size:24px}.docs b{display:block;font-size:16px}.docs small{display:block;font-size:13px;opacity:.8}
 .tlbtn{display:flex;align-items:center;gap:8px;width:100%;justify-content:center;background:color-mix(in srgb,var(--c) 12%,var(--card));color:var(--c);border:2px solid var(--c);border-radius:16px;padding:12px;font:700 15px Rubik,sans-serif;cursor:pointer;margin:0 0 14px;min-height:48px}
 .modal{position:fixed;inset:0;z-index:3000;background:rgba(20,10,25,.55);display:grid;place-items:center;padding:16px}
 .modal[hidden]{display:none}
@@ -1046,7 +1048,7 @@ function renderTasks(){const td=today();let n=0,last='',h='';
   const [y,mo,dy]=due.split('-');
   h+=`<label class="task${dn?' done':''}${!dn&&due<td?' late':''}"><input type="checkbox" data-t="${i}"${dn?' checked':''}><div><b>${esc(name)}</b>${note?`<div class="tn">${esc(note)}</div>`:''}<span class="cat">${esc(cat)}</span></div><span class="dd">עד ${+dy}.${+mo}</span></label>`});
  const pct=Math.round(n/TASKS.length*100);
- $('tasks').innerHTML=`<h2>משימות לפני הטיסה</h2><div class="prog"><i style="width:${pct}%"></i></div><div class="tnote">${n} מתוך ${TASKS.length} בוצעו. משימה שעבר התאריך שלה מסומנת בוורוד. הסימון נשמר רק בדפדפן הזה; כדי שכולם יראו, ספרו לי מה בוצע ואעדכן את האתר.</div>`+h}
+ $('tasks').innerHTML=docsBtn()+`<h2>משימות לפני הטיסה</h2><div class="prog"><i style="width:${pct}%"></i></div><div class="tnote">${n} מתוך ${TASKS.length} בוצעו. משימה שעבר התאריך שלה מסומנת בוורוד. הסימון נשמר רק בדפדפן הזה; כדי שכולם יראו, ספרו לי מה בוצע ואעדכן את האתר.</div>`+h}
 $('tasks').addEventListener('change',e=>{const c=e.target.closest('input[data-t]');if(!c)return;tdone[c.dataset.t]=c.checked;try{localStorage.setItem(TKEY,JSON.stringify(tdone))}catch(err){}renderTasks()});
 function showTasks(push){document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.i==='tasks'));$('main').hidden=true;$('tasks').hidden=false;renderTasks();
  if(push&&location.hash!=='#tasks')history.replaceState(null,'','#tasks')}
@@ -1109,6 +1111,8 @@ function distKm(a,b){const R=6371,r=Math.PI/180,dl=(b.la-a.la)*r,dn=(b.lo-a.lo)*
 function legMode(d,i){const p=prevOf(d,i);if(!p)return null;if(d.r==='jeju')return 'car';return distKm(p,d.stops[i])<1.5?'walk':'traffic'}
 function legFrom(d,i){const p=prevOf(d,i);return p?kk(legMode(d,i),p,d.stops[i]):null}
 // ---------- family photos (photos.json is refreshed hourly from the shared Google Photos album by a GitHub Action)
+const DOCS='https://drive.google.com/drive/folders/1T0Q2jUgeutxcAuAESJXX4LsShDq-e7_A';
+const docsBtn=()=>`<a class="docs" href="${DOCS}" target="_blank" rel="noopener"><span>🔒</span><span><b>המסמכים שלנו</b><small>דרכונים, כרטיסים, אישורי מלון וביטוח · רק לבני המשפחה</small></span></a>`;
 const ALBUM='https://photos.app.goo.gl/adk2NWpbeigkTnsV7';let PH=null;
 const DAYOF={'2027-04-11':'day-1','2027-04-12':'day-2','2027-04-13':'day-3','2027-04-14':'day-4','2027-04-16':'day-6','2027-04-17':'day-7','2027-04-18':'day-8','2027-04-19':'day-9','2027-04-20':'day-10','2027-04-21':'day-11','2027-04-22':'day-12','2027-04-23':'day-13'};
 function dayOfPhoto(t){const k=new Date(t+9*3600e3),iso=k.toISOString(),d=iso.slice(0,10),h=+iso.slice(11,13);if(d==='2027-04-15')return h<14?'day-5':'day-5b';return DAYOF[d]||null}
@@ -1140,7 +1144,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')closeTL()});
 function side(){const d=cur,col=C[d.r];$('side').style.setProperty('--c',col);const b=d.base&&BASE[d.base];
  $('side').innerHTML=`<h2 class="dtitle">${esc(d.title)}</h2><span class="dmeta">${esc(d.tab)} · ${esc(d.date)}</span><p class="dnote">${esc(d.note)}</p>`+
  (TL[d.id]?`<button class="tlbtn" data-tl="${d.id}">🕒 ${esc(TL[d.id].t)}</button>`:'')+
- (d.book?`<div class="bkh">ההזמנות שלנו</div>`+d.book.map(k=>{const x=BOOK[k];return `<div class="bk"><h4>${x.type==='flight'?'✈ ':'★ '}${esc(x.title)}</h4><div class="w">${esc(x.when)}</div><div class="s">${esc(x.sub)}</div>${x.addr?`<div class="s"><bdi dir="ltr">${esc(x.addr)}</bdi></div>`:''}<div class="links">${x.links.map(([l,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(l)}</a>`).join('')}</div></div>`}).join(''):'')+
+ (d.id==='trip'?docsBtn():'')+(d.book?`<div class="bkh">ההזמנות שלנו</div>`+d.book.map(k=>{const x=BOOK[k];return `<div class="bk"><h4>${x.type==='flight'?'✈ ':'★ '}${esc(x.title)}</h4><div class="w">${esc(x.when)}</div><div class="s">${esc(x.sub)}</div>${x.addr?`<div class="s"><bdi dir="ltr">${esc(x.addr)}</bdi></div>`:''}<div class="links">${x.links.map(([l,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(l)}</a>`).join('')}<a href="${DOCS}" target="_blank" rel="noopener">🔒 האישור במסמכים</a></div></div>`}).join(''):'')+
  (b&&d.id!=='trip'&&!(d.book||[]).includes('h1')?`<div class="hotelbox"><span class="hotel" style="color:${col}">${STAR}</span><span><b>${esc(b[2])}</b>${d.base==='seoul'?' · <bdi dir="ltr">84 Namdaemun-ro, Jung-gu</bdi>':''}</span></div>`:'')+
  d.stops.map((s,i)=>{const q=encodeURIComponent(s.e),ph=encodeURIComponent(s.e+' '+(CITY[d.r]||'Korea'));
   return `<div class="stop${i===sel?' on':''}" tabindex="0" data-i="${i}"><div class="num ${kind(s)}">${i+1}</div><div><span class="t">${esc(s.t)}</span><h3>${esc(s.n)}</h3><div class="en">${esc(s.e)}</div><p>${esc(s.p)}</p>`+
