@@ -761,6 +761,18 @@ aside{padding:18px max(3vw,16px) 40px}
 .task.done{opacity:.6}.task.done b{text-decoration:line-through}
 .task.late{border-color:#ff4f87}.task.late .dd{color:#ff4f87}
 .hotelbox{display:flex;gap:10px;align-items:center;background:var(--card);border:2px dashed var(--c);border-radius:16px;padding:10px 12px;margin-bottom:12px;font-size:15px}
+.tlbtn{display:flex;align-items:center;gap:8px;width:100%;justify-content:center;background:color-mix(in srgb,var(--c) 12%,var(--card));color:var(--c);border:2px solid var(--c);border-radius:16px;padding:12px;font:700 15px Rubik,sans-serif;cursor:pointer;margin:0 0 14px;min-height:48px}
+.modal{position:fixed;inset:0;z-index:3000;background:rgba(20,10,25,.55);display:grid;place-items:center;padding:16px}
+.modal[hidden]{display:none}
+.mcard{background:var(--card);color:var(--ink);border-radius:22px;max-width:480px;width:100%;max-height:86vh;overflow:auto;padding:18px 18px 20px;box-shadow:0 20px 60px rgba(0,0,0,.35);border-top:8px solid var(--c)}
+.mcard h3{margin:0 0 12px;font-size:22px;font-weight:800;padding-left:44px}
+.mx{position:sticky;top:0;float:left;width:40px;height:40px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;cursor:pointer}
+.tl{list-style:none;margin:0;padding:0;position:relative}
+.tl:before{content:"";position:absolute;right:7px;top:6px;bottom:6px;width:3px;border-radius:3px;background:color-mix(in srgb,var(--c) 30%,transparent)}
+.tl li{position:relative;padding:6px 26px 10px 0}
+.tl li:before{content:"";position:absolute;right:1px;top:11px;width:15px;height:15px;border-radius:50%;background:var(--c);border:3px solid var(--card)}
+.tl b{display:block;color:var(--c);font-size:14px;font-weight:800;direction:ltr;unicode-bidi:plaintext;text-align:right}
+.tl span{font-size:15px}
 .bk{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px 14px;margin-bottom:10px;border-inline-start:6px solid var(--c)}
 .bk h4{margin:0;font-size:15px;font-weight:700}.bk .w{font-size:15px;margin-top:2px}.bk .s{color:var(--mut);font-size:13px;margin-top:2px}
 .bkh{font-size:13px;font-weight:700;color:var(--mut);margin:4px 0 8px}
@@ -804,6 +816,7 @@ aside{padding:18px max(3vw,16px) 40px}
 <aside id="side"></aside>
 </main>
 <footer><div class="band" style="position:absolute;left:0;right:0;bottom:0"></div><svg class="roof" viewBox="0 0 560 64" aria-hidden="true"><path d="M20 40Q280 -6 540 40l-14 6Q280 6 34 46z" fill="#fff" opacity=".9"/><path d="M60 46h440v6H60z" fill="#fff" opacity=".55"/><path d="M90 52h10v12H90zM190 52h10v12h-10zM360 52h10v12h-10zM460 52h10v12h-10z" fill="#fff" opacity=".55"/></svg><b dir="ltr">즐거운 여행 되세요!</b><span>טיול מהנה! · משפחת מרן בקוריאה 2027</span></footer>
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true"><div class="mcard" id="mcard"></div></div>
 <script>/* @preserve
  * Leaflet 1.9.4, a JS library for interactive maps. https://leafletjs.com
  * (c) 2010-2023 Vladimir Agafonkin, (c) 2010-2011 CloudMade
@@ -1003,6 +1016,12 @@ const TASKS=[
 ['צ׳ק-אין אונליין ל-LY77','2027-04-09',0,'טיסות','שבת 10.4 ב-23:40, טרמינל 3.'],
 ['לבדוק מועדי מופע הרחפנים בגוואנגאלי ומופע הצוללות','2027-04-09',0,'אטרקציות','מופע הרחפנים בדרך כלל במוצאי שבת (17.4).'],
 ['צ׳ק-אין אונליין לטיסה הביתה (אתיחאד)','2027-04-22',0,'טיסות','ו׳ 23.4 ב-17:50 מטרמינל 1. לצאת מהונגדה עד 13:30.']];
+const TL={
+'day-1':{t:'לוח זמנים · יום הנחיתה',rows:[['שבת 23:40','המראה מנתב״ג (טרמינל 3), LY77'],['ראשון 15:15','נחיתה באינצ׳ון, טרמינל 1'],['16:15','ביקורת גבולות ומזוודות. קונים T-money / WOWPASS'],['16:30','AREX לתחנת סיאול ומונית קצרה, או אוטובוס Limousine למיונגדונג'],['17:30–18:00','צ׳ק-אין במלון סטנפורד מיונגדונג'],['18:30','יוצאים לאוכל רחוב במיונגדונג']]},
+'day-5':{t:'לוח זמנים · מעבר לבוסאן',rows:[['8:30','ארוחת בוקר וצ׳ק-אאוט (עד 12:00). מזוודות בקבלה או בלוקרים בתחנת סיאול'],['9:00','ארמון דוקסוגונג'],['10:30','שער סונגניימון ושוק נמדמון, צהריים מוקדם'],['12:30','סיאולו 7017 בהליכה לתחנת סיאול'],['13:00','איסוף המזוודות'],['~13:30','KTX לבוסאן (שעה משוערת, עוד לא הוזמן)'],['~16:15','תחנת בוסאן, מטרו או מונית כ-40 דקות'],['~17:00','צ׳ק-אין ב-Palatium Haeundae (עד 23:00)']]},
+'day-8':{t:'לוח זמנים · טסים לג׳ג׳ו',rows:[['7:45','ארוחת בוקר מוקדמת'],['8:45','צ׳ק-אאוט מ-Palatium ומונית לגימהה (40–50 דקות)'],['9:25','בשדה, שעה לפני ההמראה (הצ׳ק-אין נסגר ב-9:55)'],['10:25','המראה KE1521'],['11:25','נחיתה בג׳ג׳ו ואיסוף הרכב (30–40 דקות)'],['13:00','צהריים בשוק אולה בסוגוויפו'],['14:15','מפל ג׳ונגבאנג'],['15:30','צ׳ק-אין במלון WE'],['19:00','ארוחת ערב ב-DACHAE (זיכוי 100,000 וון)']]},
+'day-12':{t:'לוח זמנים · חוזרים לסיאול',rows:[['8:00','ארוחת בוקר במלון'],['9:00','צ׳ק-אאוט מ-WE, המזוודות ברכב'],['9:30–10:40','סואסוקאק (קיאק או רפסודה)'],['10:45','נסיעה לשדה, כשעה. לתדלק בדרך'],['11:45','החזרת הרכב ושאטל לטרמינל'],['12:15','בטרמינל (הצ׳ק-אין נסגר ב-12:45)'],['13:15','המראה KE1196'],['14:30','נחיתה בגימפו, AREX להונגיק (15 דקות)'],['15:15','צ׳ק-אין ב-L7 Hongdae'],['16:00','שוק מנגוון ופיקניק בנהר ההאן עד השקיעה']]},
+'day-13':{t:'לוח זמנים · טסים הביתה',rows:[['10:00','בראנץ׳ ביונאם-דונג'],['11:00','צ׳ק-אאוט מ-L7, מזוודות בקבלה'],['11:30','פארק קו גיונגאוי'],['13:00','איסוף המזוודות'],['13:30','AREX מהונגיק לאינצ׳ון, טרמינל 1 (כשעה)'],['14:50','בשדה, 3 שעות לפני'],['17:50','המראה LY9630 (אתיחאד)'],['22:35','נחיתה באבו דאבי, טרמינל A'],['שבת 02:45','המראה LY9610'],['05:10','נחיתה בנתב״ג. ברוכים השבים!']]}};
 
 const HAN=[[126.78,37.62],[126.84,37.585],[126.875,37.57],[126.9,37.55],[126.925,37.535],[126.95,37.522],[126.975,37.515],[127.0,37.512],[127.02,37.523],[127.04,37.532],[127.06,37.53],[127.08,37.525],[127.1,37.522],[127.12,37.535],[127.14,37.55],[127.17,37.565]];
 const PARK=[[37.5512,126.9882,.006],[37.594,126.976,.006],[37.584,126.957,.005],[37.544,127.038,.005]];
@@ -1110,9 +1129,17 @@ function tick(){const now=Date.now(),el=$('cd');if(!el)return;
  else el.innerHTML=`<span class="big">חזרנו הביתה. איזה טיול!</span>`}
 tick();setInterval(tick,1000);
 function defaultIndex(){const now=Date.now();if(now>=DEPART&&now<LAND_HOME){const id=koreaDayId(now);const i=DAYS.findIndex(d=>d.id===id);if(i>=0)return i}return 0}
+// ---------- schedule pop-up for travel days
+function openTL(id){const x=TL[id],d=DAYS.find(z=>z.id===id);if(!x)return;const m=$('modal');m.style.setProperty('--c',C[d.r]);
+ $('mcard').innerHTML=`<button class="mx" id="mx" aria-label="סגירה">✕</button><h3>${esc(x.t)}</h3><ol class="tl">${x.rows.map(([a,b])=>`<li><b>${esc(a)}</b><span>${esc(b)}</span></li>`).join('')}</ol>`;
+ m.hidden=false;$('mx').focus()}
+function closeTL(){$('modal').hidden=true}
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal'||e.target.closest('#mx'))closeTL()});
+addEventListener('keydown',e=>{if(e.key==='Escape')closeTL()});
 // ---------- list
 function side(){const d=cur,col=C[d.r];$('side').style.setProperty('--c',col);const b=d.base&&BASE[d.base];
  $('side').innerHTML=`<h2 class="dtitle">${esc(d.title)}</h2><span class="dmeta">${esc(d.tab)} · ${esc(d.date)}</span><p class="dnote">${esc(d.note)}</p>`+
+ (TL[d.id]?`<button class="tlbtn" data-tl="${d.id}">🕒 ${esc(TL[d.id].t)}</button>`:'')+
  (d.book?`<div class="bkh">ההזמנות שלנו</div>`+d.book.map(k=>{const x=BOOK[k];return `<div class="bk"><h4>${x.type==='flight'?'✈ ':'★ '}${esc(x.title)}</h4><div class="w">${esc(x.when)}</div><div class="s">${esc(x.sub)}</div>${x.addr?`<div class="s"><bdi dir="ltr">${esc(x.addr)}</bdi></div>`:''}<div class="links">${x.links.map(([l,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(l)}</a>`).join('')}</div></div>`}).join(''):'')+
  (b&&d.id!=='trip'&&!(d.book||[]).includes('h1')?`<div class="hotelbox"><span class="hotel" style="color:${col}">${STAR}</span><span><b>${esc(b[2])}</b>${d.base==='seoul'?' · <bdi dir="ltr">84 Namdaemun-ro, Jung-gu</bdi>':''}</span></div>`:'')+
  d.stops.map((s,i)=>{const q=encodeURIComponent(s.e),ph=encodeURIComponent(s.e+' '+(CITY[d.r]||'Korea'));
@@ -1127,7 +1154,7 @@ function go(i,push){$('main').hidden=false;$('tasks').hidden=true;setTimeout(loa
 function pick(i){sel=sel===i?-1:i;side();loadPics();drawStreet();draw();const s=cur.stops[i];if(map&&mode==='street'&&sel>=0)map.panTo([s.la,s.lo]);
  const el=document.querySelector(`.stop[data-i="${i}"]`);if(el&&sel>=0&&innerWidth>900)el.scrollIntoView({block:'nearest'})}
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.i==='tasks')showTasks(true);else go(+b.dataset.i,true)});
-$('side').addEventListener('click',e=>{if(e.target.closest('a'))return;const s=e.target.closest('.stop');if(s)pick(+s.dataset.i)});
+$('side').addEventListener('click',e=>{if(e.target.closest('a'))return;const tb=e.target.closest('[data-tl]');if(tb){openTL(tb.dataset.tl);return}const s=e.target.closest('.stop');if(s)pick(+s.dataset.i)});
 $('side').addEventListener('keydown',e=>{const s=e.target.closest('.stop');if(s&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(+s.dataset.i)}});
 // sketch interactions
 let drag=null,moved=false;const pts=new Map();const zoom=f=>{view.w*=f;view.h*=f;draw()};
